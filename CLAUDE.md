@@ -5,6 +5,69 @@ Bu dosya, projeyi devralan Claude Code oturumu içindir. Tasarım, kod üretimi,
 
 ---
 
+## 0. Kaldığımız yer (son oturum: 13–14 Kasım 2026)
+
+**Önce bunu oku.** Aşağıdaki bölümlerin bir kısmı bu oturumdan eski; çelişki varsa burası geçerli.
+
+### Yapılanlar
+- **Push backend canlıda.** `feat/push-bildirim` → poyraz-web `main` (PR #1), Vercel'e deploy
+  oldu. `/api/push` secret'sız 401, `/api/push-token` geçersiz token'a 400 dönüyor.
+- **Story özelliği bitti** (CLAUDE.md §8'e bilinçli istisna olarak yazıldı).
+  - poyraz-web: `story` şeması + Studio menüsü (PR #2, merge edildi, canlı Studio'da var).
+  - mobil: `components/StoryRail.tsx`, `app/story/[id].tsx`, `components/StoryVideo.tsx`,
+    `lib/stories.ts`; sorgu `lib/sanity.ts` `storiesQuery`. Yayından itibaren 7 gün görünür.
+    Ürün seçilirse ürünün görselleri kare olarak eklenir (toplam ≤10).
+  - Tasarım: `docs/superpowers/specs/2026-11-13-story-design.md`.
+  - `expo-video` eklendi → **simülatör dev build'i yeniden alınmalı** (`eas build -p ios
+    --profile development-simulator`); eski build'de video kare yer tutucuyla geçiliyor.
+- Testlerin durumu: **`TEST-LISTESI.md`** (A1–A3 geçti; A4 webhook kontrol edilemedi —
+  Sanity CLI'da oturum yok; B cihaz testleri ve C2–C7 story testleri bekliyor).
+- Commit'ler poyraz-mobil `main`'de; son birkaçı push'lanmamış olabilir (`git status` bak).
+
+### Neden push hâlâ telefona gitmiyor
+Uygulama hiçbir gerçek telefonda kurulu değil. Expo Go push alamaz (ve App Store'daki
+Expo Go SDK 58, proje SDK 57 — açılmıyor bile). Kullanıcının **Android telefonu yok**,
+iPhone'u var → **iOS yolu seçildi**.
+
+### Devam eden iş: Apple Developer hesabı (Poyraz Mobilya adına, şirket hesabı)
+Kullanıcı hesabın şirket adına açılmasına karar verdi. Sıra:
+1. **D-U-N-S** numarası (Poyraz) — developer.apple.com/enroll/duns-lookup. Unvan/adres
+   ticaret sicilindeki gibi birebir. En uzun adım (1–2 hafta). Google Play şirket hesabı
+   da aynı numarayı kullanır.
+2. **Alan adlı e-posta** — Apple şirket kaydında şart. Şirketin kurumsal maili yok.
+   Karar: **ücretsiz yönlendirme (ImprovMX)** → `yazilim@poyrazmobilya.com` → şirkete ait
+   bir Gmail. (Zoho ücretsiz planı kullanıcının bölgesinde çıkmadı.)
+   DNS **Vercel'de** (nameserver `ns1/ns2.vercel-dns.com`; alan adı Spaceship'ten alınmış,
+   bitiş 25 Şubat 2028 — Spaceship'e kayıt girmek işe yaramaz). Eklenecek kayıtlar:
+   MX `mx1.improvmx.com` (10), MX `mx2.improvmx.com` (20),
+   TXT `v=spf1 include:spf.improvmx.com ~all` — hepsi apex (Name boş).
+   **Şu anki adım:** kullanıcı ImprovMX'e kaydolup kayıtları Vercel'e ekleyecek; sonra
+   `dig +short MX poyrazmobilya.com` ile doğrula.
+3. Bu adresle şirkete ait **Apple ID** (2FA şirketin telefonunda).
+4. **Kayıt:** developer.apple.com/programs/enroll → Organization; imza yetkili kişi yapar;
+   99 $/yıl hesap başına (uygulama başına değil).
+5. Kullanıcı App Store Connect'te **Admin** olarak eklenir.
+6. Kullanıcı kendi terminalinde (etkileşimli, Apple girişi ister):
+   `eas device:create` → iPhone'da Geliştirici Modu → `eas build --profile development
+   --platform ios` (sertifika/profil/APNs key sorularına Yes). Kur, `npx expo start --dev-client`.
+7. Sonra: webhook'u doğrula (A4), test duyurusu (A5), B testleri.
+
+Beklerken alternatif: Android emülatörü (Android Studio kurulu değil; Firebase gerekir;
+`lib/notifications.ts:50` `Device.isDevice` kontrolü emülatörde token'ı engelliyor).
+
+### Ortam notları
+- Bu Mac'te Xcode 16.4 → SDK 57 yerel iOS build alamaz (Xcode 26 ister); bulut EAS kullan.
+- `gh` CLI yok → PR'ları kullanıcı linkten açıyor; açıklamayı hazır ver.
+- `expo lint` çalıştırma: ESLint kurulu değil ve komut kendiliğinden ESLint kurup
+  `package.json`'ı değiştiriyor. Kalite kapısı `tsc --noEmit` + `expo-doctor`.
+- `expo-doctor`'da 2 bilinen uyarı: Xcode sürümü ve 7 paketin yeni patch sürümü.
+- Simülatörde dev build kurulu (`com.poyrazmobilya.app`). Açmak için:
+  `npx expo start --dev-client` sonra
+  `xcrun simctl openurl booted "poyraz://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"`.
+- Yerel Studio: poyraz-web'de `npm run dev` → http://localhost:3000/studio (production dataset'e yazar).
+
+---
+
 ## 1. Durum
 
 Müşteri: Poyraz Mobilya (Kayseri, 1972 kuruluş) — toptan mobilya üreticisi.
@@ -172,7 +235,7 @@ Kritik noktalar:
 
 `poyraz-web` reposunda `feat/push-bildirim` dalında: `duyuru` ve `pushToken`
 repo konvansiyonuna uygun şekilde ayrı dosyalara yazıldı ve `index.ts`'e eklendi.
-Mevcut şemalara dokunulmadı. Dal henüz **merge/deploy edilmedi**.
+Mevcut şemalara dokunulmadı. Dal **merge edildi ve canlıda** (PR #1, 14 Kasım).
 
 > **Tuzak:** Studio `sanity.config.ts` içinde özel bir `structure` kullanıyor ve
 > sol menü öğelerini **elle sayıyor**. Bir tipi `schemaTypes`'a eklemek onu
