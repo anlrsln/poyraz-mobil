@@ -3,16 +3,15 @@
 `feat/push-bildirim` main'e merge edildi (PR #1, `0291c21`). Aşağıdakiler sırayla
 yapılacak; her adım bir öncekine bağlı.
 
-Son kontrol: 13 Kasım 2026 — canlıda `/api/push` ve `/api/push-token` **404** dönüyordu
-(deploy henüz yansımamıştı).
+Son kontrol: 14 Kasım 2026 — A1–A3 geçti. `feat/story` da merge edildi (PR #2, `880f160`).
 
 ---
 
 ## A. Canlı ortam hazırlığı
 
-- [ ] **A1. Vercel deploy.** Vercel panelinde `main` için son deploy'un `0291c21`
+- [x] **A1. Vercel deploy.** _(14 Kasım: route'lar canlıda yanıt veriyor)_ Vercel panelinde `main` için son deploy'un `0291c21`
       commit'ini içerdiğini ve "Ready" olduğunu doğrula.
-- [ ] **A2. Route'lar canlıda.** İkisi de 404 değil, aşağıdaki kodları dönmeli:
+- [x] **A2. Route'lar canlıda.** _(14 Kasım: `/api/push` → 401, `/api/push-token` → 400 "Geçersiz token.")_ İkisi de 404 değil, aşağıdaki kodları dönmeli:
   ```bash
   # secret yok → 401
   curl -s -o /dev/null -w "%{http_code}\n" -X POST https://www.poyrazmobilya.com/api/push \
@@ -21,9 +20,10 @@ Son kontrol: 13 Kasım 2026 — canlıda `/api/push` ve `/api/push-token` **404*
   curl -s -w "\n%{http_code}\n" -X POST https://www.poyrazmobilya.com/api/push-token \
     -H 'content-type: application/json' -d '{"token":"gecersiz"}'
   ```
-- [ ] **A3. Studio menüsü.** Canlı Studio'da sol menüde "Duyurular (Push Bildirim)" ve
-      "Kayıtlı Cihazlar" görünüyor.
-- [ ] **A4. Sanity webhook.** Manage → API → Webhooks → Create:
+- [x] **A3. Studio menüsü.** Canlı Studio'da sol menüde "Duyurular (Push Bildirim)",
+      "Story'ler (Mobil Uygulama)" ve "Kayıtlı Cihazlar" görünüyor.
+      _(14 Kasım: üçü de canlı Studio bundle'ında var; giriş yapıp gözle de bakılmalı)_
+- [ ] **A4. Sanity webhook.** _(kontrol edilemedi: Sanity CLI'da oturum yok; `sanity login` ya da panelden bakılmalı)_ Manage → API → Webhooks → Create:
 
   | Alan | Değer |
   | --- | --- |
@@ -53,6 +53,16 @@ Son kontrol: 13 Kasım 2026 — canlıda `/api/push` ve `/api/push-token` **404*
       dokununca **doğru ürün ekranı** açılır.
 - [ ] **B6.** Aynı duyuruyu tekrar yayınla → ikinci bildirim gitmez (`sentAt` dolu).
 - [ ] **B7.** Uçak modunda açılış: hata ekranı çıkar, bağlantı gelince "Tekrar dene" çalışır.
+
+## C. Story (simülatör yeterli)
+
+- [x] **C1.** Studio'da story yayınla → ana sayfada yuvarlak çıkar. _(13 Kasım, yerel Studio)_
+- [ ] **C2.** Dokun → kareler sırayla oynar; ileri/geri, basılı tut duraklat, aşağı kaydır kapat.
+- [ ] **C3.** Ürün seçili story'de ürünün görselleri kare olarak eklenir; "Ürünü İncele" doğru ürünü açar.
+- [ ] **C4.** Kapat → halka gri, yuvarlak sona kayar; uygulama kapatılıp açılınca gri kalır.
+- [ ] **C5.** `publishedAt` 8 gün önceye çekilince kaybolur, yarına çekilince görünmez.
+- [ ] **C6.** Video kare oynar (önce `eas build -p ios --profile development-simulator` gerekir).
+- [ ] **C7.** Karanlık modda halka ve başlık renkleri doğru.
 
 ## Daha önce geçenler (tekrar gerekmez)
 
