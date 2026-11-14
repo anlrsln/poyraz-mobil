@@ -35,15 +35,15 @@ Kullanıcı hesabın şirket adına açılmasına karar verdi. Sıra:
    ticaret sicilindeki gibi birebir. En uzun adım (1–2 hafta). Google Play şirket hesabı
    da aynı numarayı kullanır.
 2. **Alan adlı e-posta** — Apple şirket kaydında şart. Şirketin kurumsal maili yok.
-   Karar: **ücretsiz yönlendirme (ImprovMX)** → `yazilim@poyrazmobilya.com` → şirkete ait
-   bir Gmail. (Zoho ücretsiz planı kullanıcının bölgesinde çıkmadı.)
+   **TAMAMLANDI:** ücretsiz yönlendirme (ImprovMX) → **`info@poyrazmobilya.com`** → şirkete ait
+   bir Gmail. Test maili ulaştı. (Zoho ücretsiz planı kullanıcının bölgesinde çıkmadı.)
    DNS **Vercel'de** (nameserver `ns1/ns2.vercel-dns.com`; alan adı Spaceship'ten alınmış,
    bitiş 25 Şubat 2028 — Spaceship'e kayıt girmek işe yaramaz). Eklenecek kayıtlar:
    MX `mx1.improvmx.com` (10), MX `mx2.improvmx.com` (20),
    TXT `v=spf1 include:spf.improvmx.com ~all` — hepsi apex (Name boş).
-   **Şu anki adım:** kullanıcı ImprovMX'e kaydolup kayıtları Vercel'e ekleyecek; sonra
-   `dig +short MX poyrazmobilya.com` ile doğrula.
-3. Bu adresle şirkete ait **Apple ID** (2FA şirketin telefonunda).
+   Kayıtlar Vercel'de, doğrulandı. (Bu Mac'ten ImprovMX'e SMTP testi yapılamaz: ev IP'sinde
+   PTR yok, HELO 550 ile reddediliyor — sorun değil.)
+3. **Şu anki adım:** `info@poyrazmobilya.com` ile şirkete ait **Apple ID** (2FA şirketin telefonunda).
 4. **Kayıt:** developer.apple.com/programs/enroll → Organization; imza yetkili kişi yapar;
    99 $/yıl hesap başına (uygulama başına değil).
 5. Kullanıcı App Store Connect'te **Admin** olarak eklenir.
