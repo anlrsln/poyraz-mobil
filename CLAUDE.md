@@ -29,28 +29,29 @@ Uygulama hiçbir gerçek telefonda kurulu değil. Expo Go push alamaz (ve App St
 Expo Go SDK 58, proje SDK 57 — açılmıyor bile). Kullanıcının **Android telefonu yok**,
 iPhone'u var → **iOS yolu seçildi**.
 
-### Devam eden iş: Apple Developer hesabı (Poyraz Mobilya adına, şirket hesabı)
-Kullanıcı hesabın şirket adına açılmasına karar verdi. Sıra:
-1. **D-U-N-S** numarası (Poyraz) — developer.apple.com/enroll/duns-lookup. Unvan/adres
-   ticaret sicilindeki gibi birebir. En uzun adım (1–2 hafta). Google Play şirket hesabı
-   da aynı numarayı kullanır.
-2. **Alan adlı e-posta** — Apple şirket kaydında şart. Şirketin kurumsal maili yok.
-   **TAMAMLANDI:** ücretsiz yönlendirme (ImprovMX) → **`info@poyrazmobilya.com`** → şirkete ait
-   bir Gmail. Test maili ulaştı. (Zoho ücretsiz planı kullanıcının bölgesinde çıkmadı.)
-   DNS **Vercel'de** (nameserver `ns1/ns2.vercel-dns.com`; alan adı Spaceship'ten alınmış,
-   bitiş 25 Şubat 2028 — Spaceship'e kayıt girmek işe yaramaz). Eklenecek kayıtlar:
-   MX `mx1.improvmx.com` (10), MX `mx2.improvmx.com` (20),
-   TXT `v=spf1 include:spf.improvmx.com ~all` — hepsi apex (Name boş).
-   Kayıtlar Vercel'de, doğrulandı. (Bu Mac'ten ImprovMX'e SMTP testi yapılamaz: ev IP'sinde
-   PTR yok, HELO 550 ile reddediliyor — sorun değil.)
-3. **Şu anki adım:** `info@poyrazmobilya.com` ile şirkete ait **Apple ID** (2FA şirketin telefonunda).
-4. **Kayıt:** developer.apple.com/programs/enroll → Organization; imza yetkili kişi yapar;
-   99 $/yıl hesap başına (uygulama başına değil).
-5. Kullanıcı App Store Connect'te **Admin** olarak eklenir.
-6. Kullanıcı kendi terminalinde (etkileşimli, Apple girişi ister):
-   `eas device:create` → iPhone'da Geliştirici Modu → `eas build --profile development
-   --platform ios` (sertifika/profil/APNs key sorularına Yes). Kur, `npx expo start --dev-client`.
-7. Sonra: webhook'u doğrula (A4), test duyurusu (A5), B testleri.
+### Devam eden iş: Apple Developer hesabı — BİREYSEL, işletme sahibinin adına
+Poyraz Mobilya **şahıs şirketi** → tüzel kişilik değil → Apple şirket (Organization) hesabı
+açılamaz, D-U-N-S gerekmez. Karar: hesap **işletme sahibinin mevcut kişisel Apple ID'siyle
+bireysel** açılacak. Mağazada uygulama adı "Poyraz Mobilya", satıcı satırında sahibin adı.
+(İleride Ltd./A.Ş. olurlarsa Apple bireysel hesabı şirkete çevirebiliyor.)
+
+- `info@poyrazmobilya.com` ImprovMX ile şirket Gmail'ine yönleniyor (çalışıyor). Bu adresle
+  bir Apple ID de açıldı ama **kullanılmayacak** — sahibin kendi Apple ID'si kullanılıyor.
+- Apple bildirimleri ve 2FA kodları sahibin kişisel e-posta/telefonuna gider.
+
+Sıra:
+1. **Şu anki adım:** Sahip, iPhone'unda **Apple Developer** uygulaması → Hesap → "Şimdi
+   Kaydol" (bireysel; kimlik kartı tarama ile doğrulama), 99 $/yıl. Onay genelde 1–2 gün.
+2. Onaydan sonra kullanıcı kendi terminalinde (etkileşimli): `eas device:create` → iPhone'da
+   Geliştirici Modu → `eas build --profile development --platform ios`. Apple girişinde
+   **sahibin Apple ID'si** kullanılır, 2FA kodunu sahip iletir; sertifika/profil/APNs key
+   sorularına Yes. EAS bunları saklar, sonraki build'ler giriş istemez.
+   (Alternatif: App Store Connect API anahtarı — şifre paylaşmadan.)
+3. Kur, `npx expo start --dev-client`. Sonra webhook'u doğrula (A4), test duyurusu (A5), B testleri.
+
+Google Play notu: şahıs şirketi → **kişisel** geliştirici hesabı (25 $ tek sefer). Yeni kişisel
+hesaplarda üretime çıkmadan önce **kapalı test** şartı var (belirli sayıda testçi, ~14 gün) —
+müşteriye Android testçi grubu toplaması gerektiği söylendi; güncel sayıyı Play Console'dan kontrol et.
 
 Beklerken alternatif: Android emülatörü (Android Studio kurulu değil; Firebase gerekir;
 `lib/notifications.ts:50` `Device.isDevice` kontrolü emülatörde token'ı engelliyor).
