@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { View, Text, ScrollView, Pressable, Switch, Linking } from 'react-native'
+import { View, Text, ScrollView, Pressable, Switch, Linking, Alert } from 'react-native'
 import { Image } from 'expo-image'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useRouter } from 'expo-router'
 import { useTheme, font } from '@/lib/theme'
 import { AppHeader } from '@/components/AppHeader'
-import { hasPushPermission, registerForPush } from '@/lib/notifications'
+import { hasPushPermission, registerForPush, registerForPushDetailed } from '@/lib/notifications'
 
 const LOGO = require('@/assets/logo.png')
 
@@ -38,6 +38,15 @@ export default function DahaFazla() {
     } else {
       Linking.openSettings() // iOS/Android'de izin kapatma sistem ayarlarından yapılır
     }
+  }
+
+  const diagnosePush = async () => {
+    const r = await registerForPushDetailed()
+    setPushOn(await hasPushPermission())
+    Alert.alert(
+      r.ok ? 'Bildirim kaydı başarılı' : `Bildirim kaydı başarısız (${r.step})`,
+      r.ok ? `Cihaz kaydedildi.\n${r.token}` : r.message,
+    )
   }
 
   return (
@@ -82,7 +91,8 @@ export default function DahaFazla() {
 
           <View style={{ height: 1, backgroundColor: t.line, marginVertical: 14 }} />
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+          {/* Uzun basma: bildirim kaydını yeniden dener ve sonucu gösterir (cihaz testi için). */}
+          <Pressable onLongPress={diagnosePush} delayLongPress={600} style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
             <MaterialIcons name="notifications-none" size={21} color={t.accent} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: font.sansBold, fontSize: 13.5, color: t.ink }}>Bildirimler</Text>
@@ -91,7 +101,7 @@ export default function DahaFazla() {
               </Text>
             </View>
             <Switch value={pushOn} onValueChange={onPushToggle} trackColor={{ true: t.accent, false: '#D3DEEC' }} thumbColor="#fff" />
-          </View>
+          </Pressable>
         </View>
 
         <View style={{ marginTop: 22, alignItems: 'center', gap: 8 }}>

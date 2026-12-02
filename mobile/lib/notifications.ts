@@ -28,38 +28,62 @@ Notifications.setNotificationHandler({
 const TOKEN_ENDPOINT = 'https://www.poyrazmobilya.com/api/push-token'
 const READ_KEY = 'poyraz.readDuyurular'
 
-/** İzin ister, Expo push token'ını alır ve sunucuya kaydeder. */
-export async function registerForPush(): Promise<string | null> {
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', {
-      name: 'Duyurular',
-      importance: Notifications.AndroidImportance.HIGH,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#2E9BD6',
-    })
-  }
+export type PushResult = { ok: true; token: string } | { ok: false; step: string; message: string }
 
-  const existing = await Notifications.getPermissionsAsync()
-  let status = existing.status
-  if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status
-  if (status !== 'granted') return null
+const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+/** İzin ister, Expo push token'ını alır ve sunucuya kaydeder; hangi adımda düştüğünü döndürür. */
+export async function registerForPushDetailed(): Promise<PushResult> {
+  try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('default', {
+        name: 'Duyurular',
+        importance: Notifications.AndroidImportance.HIGH,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#2E9BD6',
+      })
+    }
+
+    const existing = await Notifications.getPermissionsAsync()
+    let status = existing.status
+    if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status
+    if (status !== 'granted') return { ok: false, step: 'izin', message: `İzin durumu: ${status}` }
+  } catch (e) {
+    return { ok: false, step: 'izin', message: errMsg(e) }
+  }
 
   // İzin isteği simülatör/emülatörde de çalışır ve çalışması gerekir; yalnızca
   // uzak push token'ı fiziksel cihaz ister. Bu kontrol en başta olduğunda
   // simülatörde izin hiç sorulmuyor ve bildirim testi yapılamıyordu.
-  if (!Device.isDevice) return null
+  if (!Device.isDevice) return { ok: false, step: 'cihaz', message: 'Simülatör/emülatör push token alamaz.' }
 
   const projectId =
     (Constants.expoConfig?.extra as any)?.eas?.projectId ?? (Constants as any).easConfig?.projectId
-  const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
+  let token: string
+  try {
+    token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
+  } catch (e) {
+    return { ok: false, step: 'token', message: `${errMsg(e)} (projectId: ${projectId ?? 'yok'})` }
+  }
 
-  await fetch(TOKEN_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, platform: Platform.OS }),
-  }).catch(() => {})
+  try {
+    const res = await fetch(TOKEN_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, platform: Platform.OS }),
+    })
+    if (!res.ok) return { ok: false, step: 'sunucu', message: `HTTP ${res.status}: ${await res.text()}` }
+  } catch (e) {
+    return { ok: false, step: 'sunucu', message: errMsg(e) }
+  }
 
-  return token
+  return { ok: true, token }
+}
+
+/** İzin ister, Expo push token'ını alır ve sunucuya kaydeder. */
+export async function registerForPush(): Promise<string | null> {
+  const r = await registerForPushDetailed()
+  return r.ok ? r.token : null
 }
 
 export async function hasPushPermission() {
