@@ -9,6 +9,21 @@ Bu dosya, projeyi devralan Claude Code oturumu içindir. Tasarım, kod üretimi,
 
 **Önce bunu oku.** Aşağıdaki bölümlerin bir kısmı bu oturumdan eski; çelişki varsa burası geçerli.
 
+### Güncelleme — 3 Aralık 2026: push iPhone'da uçtan uca çalışıyor
+- Apple Developer hesabı (bireysel, MEHMET BUYUKPOYRAZ, team `U7AXZN9ZS3`) açıldı. Kullanıcının
+  iPhone'u EAS'e kayıtlı; `preview` (ad hoc) build kurulu. APNs key EAS'te.
+- Sanity webhook "Push Bildirim" oluşturuldu (ücretsiz plandaki 2 hakkın ikincisi). Header secret =
+  `SANITY_WEBHOOK_SECRET` (revalidate webhook'uyla aynı değer).
+- B5/B6 geçti: bildirim düştü, dokununca doğru ürün açıldı, tekrar yayında gitmedi. Diğer testler
+  kullanıcı beyanıyla geçti, TestFlight'ta tekrar bakılacak (`TEST-LISTESI.md`).
+- İlk açılış izin ekranından token kaydı düşmemişti; Daha Fazla → "Bildirimler" satırına **uzun
+  basınca** kaydı yeniden dener ve hangi adımda düştüğünü gösterir (`registerForPushDetailed`).
+- Canlı Studio: **poyraz-web-uqta.vercel.app/studio** çalışıyor. `www.poyrazmobilya.com/studio`
+  Sanity'de kayıtlı değil ("Register this studio" ekranı) — isteğe bağlı.
+- Yerel `.env.local`'daki `SANITY_API_READ_TOKEN` geçersiz (Sanity 400 dönüyor).
+- **Sıradaki:** `eas build -p ios --profile production --auto-submit` (kullanıcının terminalinde,
+  etkileşimli, sahibin Apple ID'si) → App Store Connect → TestFlight dahili test.
+
 ### Yapılanlar
 - **Push backend canlıda.** `feat/push-bildirim` → poyraz-web `main` (PR #1), Vercel'e deploy
   oldu. `/api/push` secret'sız 401, `/api/push-token` geçersiz token'a 400 dönüyor.
