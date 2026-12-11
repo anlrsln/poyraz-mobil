@@ -9,6 +9,16 @@ Bu dosya, projeyi devralan Claude Code oturumu içindir. Tasarım, kod üretimi,
 
 **Önce bunu oku.** Aşağıdaki bölümlerin bir kısmı bu oturumdan eski; çelişki varsa burası geçerli.
 
+### Güncelleme — 12 Aralık 2026: App Store incelemesine gönderildi
+- TestFlight 1.0.0 (5) iki telefonda test edildi. Soğuk açılışta bildirime dokununca logoda kalma
+  hatası `218fe2f` ile düzeltildi (`useNotificationRouting(phase === 'app')`).
+- App Store Connect (app id `6846175522`, `eas.json` submit `ascAppId`): 1.0 build 5 **Waiting for
+  Review**. Birincil dil Türkçe, yalnızca Türkiye, ücretsiz, 4+, yayın **elle** (onaydan sonra
+  "Release" basılmalı). Tüm metinler: `docs/app-store/magaza-bilgileri.md`.
+- Sonraki build'ler: `eas build -p ios --profile production --auto-submit --non-interactive`
+  (ASC API key EAS'te; 2FA gerekmez).
+- Nisan 2027'ye kadar iOS 27 SDK (Xcode 27) ile build şart → Expo SDK yükseltmesi.
+
 ### Güncelleme — 3 Aralık 2026: push iPhone'da uçtan uca çalışıyor
 - Apple Developer hesabı (bireysel, MEHMET BUYUKPOYRAZ, team `U7AXZN9ZS3`) açıldı. Kullanıcının
   iPhone'u EAS'e kayıtlı; `preview` (ad hoc) build kurulu. APNs key EAS'te.
