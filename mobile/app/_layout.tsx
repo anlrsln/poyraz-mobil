@@ -26,7 +26,7 @@ const PERM_KEY = 'poyraz.permAsked'
 function Root() {
   const { t, isDark } = useTheme()
   const [phase, setPhase] = useState<'splash' | 'perm' | 'app'>('splash')
-  useNotificationRouting()
+  useNotificationRouting(phase === 'app')
 
   const [fontsLoaded, fontError] = useFonts({
     Manrope_400Regular,

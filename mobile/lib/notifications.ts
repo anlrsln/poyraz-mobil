@@ -91,11 +91,16 @@ export async function hasPushPermission() {
   return status === 'granted'
 }
 
-/** Bildirime dokunulduğunda ilgili ürün/koleksiyon ekranına götürür. */
-export function useNotificationRouting() {
+/**
+ * Bildirime dokunulduğunda ilgili ürün/koleksiyon ekranına götürür.
+ * `enabled`: Stack ekrana gelmeden (splash / izin ekranı) yönlendirme yapılmamalı;
+ * soğuk açılışta erken router.push uygulamayı logoda kilitliyordu.
+ */
+export function useNotificationRouting(enabled: boolean) {
   const handled = useRef<string | null>(null)
 
   useEffect(() => {
+    if (!enabled) return
     const open = (data: any) => {
       if (!data) return
       if (data.productSlug) router.push(`/urun/${data.productSlug}`)
@@ -103,19 +108,25 @@ export function useNotificationRouting() {
       else router.push('/bildirimler')
     }
 
-    Notifications.getLastNotificationResponseAsync().then((res) => {
-      const id = res?.notification.request.identifier
-      if (res && id && handled.current !== id) {
-        handled.current = id
-        open(res.notification.request.content.data)
-      }
-    })
+    // Soğuk açılış: uygulamayı açan bildirim. İşlendikten sonra temizlenir ki
+    // sonraki normal açılışlar aynı ürüne tekrar gitmesin.
+    Notifications.getLastNotificationResponseAsync()
+      .then((res) => {
+        const id = res?.notification.request.identifier
+        if (res && id && handled.current !== id) {
+          handled.current = id
+          open(res.notification.request.content.data)
+          Notifications.clearLastNotificationResponseAsync().catch(() => {})
+        }
+      })
+      .catch(() => {})
 
     const sub = Notifications.addNotificationResponseReceivedListener((res) => {
+      handled.current = res.notification.request.identifier
       open(res.notification.request.content.data)
     })
     return () => sub.remove()
-  }, [])
+  }, [enabled])
 }
 
 /* ── Uygulama içi okunmadı takibi ─────────────────────────────── */
