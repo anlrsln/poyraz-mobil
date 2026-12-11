@@ -17,6 +17,8 @@ Bu dosya, projeyi devralan Claude Code oturumu içindir. Tasarım, kod üretimi,
   "Release" basılmalı). Tüm metinler: `docs/app-store/magaza-bilgileri.md`.
 - Sonraki build'ler: `eas build -p ios --profile production --auto-submit --non-interactive`
   (ASC API key EAS'te; 2FA gerekmez).
+- **Sıradaki iş: Android / Google Play** — plan `docs/android-plani.md` (ilk adım: Play hesabı +
+  ödünç Android telefon + testçi listesi).
 - Nisan 2027'ye kadar iOS 27 SDK (Xcode 27) ile build şart → Expo SDK yükseltmesi.
 
 ### Güncelleme — 3 Aralık 2026: push iPhone'da uçtan uca çalışıyor
