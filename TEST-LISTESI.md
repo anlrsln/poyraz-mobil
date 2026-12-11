@@ -49,7 +49,7 @@ Son kontrol: 14 Kasım 2026 — A1–A3 geçti. `feat/story` da merge edildi (PR
       cihaz görünür.
 - [x] **B3.** _(3 Aralık: kullanıcı "hepsi okey gibi" dedi; TestFlight build'inde tekrar bakılacak)_ Ürün detayında WhatsApp butonu doğru numarayla, ürün adını içeren mesajla açılır.
 - [x] **B4.** _(3 Aralık: kullanıcı "hepsi okey gibi" dedi; TestFlight build'inde tekrar bakılacak)_ Bayilik formu gönderilir, Studio'da "Bayilik Başvuruları"nda kayıt oluşur.
-- [x] **B5.** _(3 Aralık: bildirim iPhone'a düştü, dokununca doğru ürün açıldı)_ Studio'da `product` referanslı bir duyuru yayınla → telefona bildirim düşer →
+- [x] **B5.** _(3 Aralık: bildirim iPhone'a düştü, dokununca doğru ürün açıldı. 11 Aralık TestFlight 1.0.0 (4): uygulama kapalıyken bildirime dokununca logoda kalıyordu → `218fe2f` ile düzeltildi, 1.0.0 (5)'te iki telefonda geçti)_ Studio'da `product` referanslı bir duyuru yayınla → telefona bildirim düşer →
       dokununca **doğru ürün ekranı** açılır.
 - [x] **B6.** _(3 Aralık: tekrar yayında bildirim gitmedi)_ Aynı duyuruyu tekrar yayınla → ikinci bildirim gitmez (`sentAt` dolu).
 - [x] **B7.** _(3 Aralık: kullanıcı "hepsi okey gibi" dedi; TestFlight build'inde tekrar bakılacak)_ Uçak modunda açılış: hata ekranı çıkar, bağlantı gelince "Tekrar dene" çalışır.
